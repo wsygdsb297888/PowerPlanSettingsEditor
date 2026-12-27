@@ -1,20 +1,42 @@
-# Power Plan Settings Editor
+# Power Plan Settings Editor（简体中文版）
 
-This PowerShell app takes lots of inpsiration from Quick CPU's power settings editor section. 
+基于 [zoicware/PowerPlanSettingsEditor](https://github.com/zoicware/PowerPlanSettingsEditor) 的本地化分支，保留原始 MIT 许可证与版权声明。
 
-## Features
-- Edit ALL power plan settings for both AC and DC values
-- Import power plans from a pow file
-- Export plan settings to a pow file
-- Remove power plans
-- Reset All installed power plans back to default
-- Quickly look up what a power setting does
+This PowerShell app takes lots of inspiration from Quick CPU's power settings editor section.
 
-## How To Use
-Download the latest exe release in [releases](https://github.com/zoicware/PowerPlanSettingsEditor/releases)
+## 功能
 
-## Demo Screenshots
-![{155F7565-14FC-4438-BADB-77546E276972}](https://github.com/user-attachments/assets/e64ddda6-9ab2-4f5a-8271-635e344ef47a)
+- 编辑电源计划的所有 AC（接通电源）/ DC（使用电池）参数
+- 从 `.pow` 文件导入电源计划
+- 将当前电源计划导出为 `.pow` 文件
+- 删除电源计划
+- 将所有已安装的电源计划恢复为默认值
+- 快速查询某个电源设置项的作用
+- 界面支持简体中文 / English，默认跟随 Windows 显示语言
 
-![{E0C1D799-D9CB-4E3C-85D9-C0B3F2CADAD8}](https://github.com/user-attachments/assets/539ba73e-198f-4ecc-8d87-3c8adce60982)
+## 如何使用
 
+直接运行 `PowerPlanEditor.ps1`，脚本会自动请求管理员权限：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\PowerPlanEditor.ps1
+```
+
+默认按 Windows 界面语言选择中文或英文。也可以强制指定语言：
+
+```powershell
+$env:PSE_LANG = 'en-US'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\PowerPlanEditor.ps1
+```
+
+## 中文版改动
+
+- 增加 `zh-CN` / `en-US` 界面文本，自动检测系统语言，可用 `PSE_LANG` 覆盖
+- 修复中文 Windows 下 `powercfg /qh` 输出标签为中文时的解析问题
+- 修复 `[Convert]::ToUInt32` 拼写错误导致的数值设置读取失败
+- 中文字体使用 `Microsoft YaHei UI`，调整按钮、列宽和编辑窗口布局
+- 修正“本机其他电源计划中的相同设置值”的本地化列名和取值解析
+
+## 许可证
+
+原始项目使用 MIT License，详见 [LICENSE](LICENSE)。

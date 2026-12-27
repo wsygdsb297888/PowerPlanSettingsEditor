@@ -1,4 +1,4 @@
-If (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]'Administrator')) {
+﻿If (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]'Administrator')) {
   Start-Process PowerShell.exe -ArgumentList ("-NoProfile -NoLogo -ExecutionPolicy Bypass -File `"{0}`"" -f $PSCommandPath) -Verb RunAs
   Exit	
 }
@@ -12,6 +12,172 @@ Add-Type -Name Window -Namespace Console -MemberDefinition '
 $consolePtr = [Console.Window]::GetConsoleWindow()
 [Console.Window]::ShowWindow($consolePtr, 0)
 
+# ---------------------------------------------------------------------------
+# Localization (zh-CN / en-US)
+# Set PSE_LANG=en-US to force English; default follows the Windows UI language.
+# ---------------------------------------------------------------------------
+$script:UiLang = if ($env:PSE_LANG) {
+  $env:PSE_LANG
+} elseif ((Get-UICulture).Name -like 'zh-*') {
+  'zh-CN'
+} else {
+  'en-US'
+}
+$script:IsChinese = $script:UiLang -like 'zh*'
+
+if ($script:IsChinese) {
+  $script:T = @{
+    SelectFolder        = '选择文件夹'
+    SelectFile          = '选择文件'
+    FilesFilter         = '{0} 文件 (*.{0})|*.{0}|所有文件 (*.*)|*.*'
+    AllFilesFilter      = '所有文件 (*.*)|*.*'
+    ErrInvalidGuid      = 'GUID 格式无效。'
+    ErrGetPlanSettings  = '无法读取电源计划设置，GUID：{0}'
+    ErrWmi              = '无法读取 WMI 电源设置，设置说明将不可用。'
+    AppTitle            = '电源计划设置编辑器'
+    ErrGetPlans         = '无法读取电源计划，请确认脚本以管理员身份运行。'
+    ErrNoPlans          = '未找到任何电源计划，请确认脚本以管理员身份运行。'
+    TitleError          = '错误'
+    TitleWarning        = '警告'
+    BtnRestoreAll       = '恢复全部'
+    TipRestoreAll       = '将所有已安装的电源计划恢复为默认值'
+    LogRestoring        = '正在恢复默认电源计划...'
+    BtnRefresh          = '刷新'
+    TipRefresh          = '刷新显示以更新更改'
+    BtnDeletePlan       = '删除计划'
+    TipDeletePlan       = '删除当前选中的电源计划'
+    BtnImport           = '导入'
+    TipImport           = '从 POW 文件导入电源计划'
+    LogImporting        = '正在导入电源计划...'
+    BtnExport           = '导出'
+    TipExport           = '将当前电源计划导出为 POW 文件'
+    LogExporting        = '正在导出电源计划到 {0}...'
+    GroupDetails        = '电源计划详情'
+    LblName             = '名称'
+    LblDescription      = '描述'
+    ChkActive           = '当前活动'
+    LogSetOtherActive   = '正在将其他电源计划设为活动...'
+    LogSetCurrentActive = '正在将当前电源计划设为活动...'
+    BtnUpdate           = '更新'
+    TipUpdate           = '保存电源计划名称和描述的修改'
+    LogUpdatingDisplay  = '正在更新显示...'
+    ErrNoPlanSelected   = '没有选择电源计划。'
+    ErrGetSettingsForGuid = '无法读取所选电源计划的设置，GUID：{0}。请确认脚本以管理员身份运行。'
+    ErrNoSubgroups      = '所选电源计划中没有找到子组。'
+    ErrNoSettingsFirst  = '第一个子组中没有找到设置：{0}。'
+    LogUpdatingPlan     = '正在更新电源计划名称和描述...'
+    LogRemovingPlan     = '正在删除当前电源计划...'
+    MenuEdit            = '编辑'
+    MenuLookup          = '查询'
+    TitleEditSetting    = '编辑设置'
+    LblMinMax           = '最小值：{0}  最大值：{1}'
+    LblValueAC          = '交流数值（接通电源）：'
+    LblValueDC          = '直流数值（使用电池）：'
+    LblOtherPlans       = '本机其他电源计划中的相同设置值'
+    BtnSave             = '保存'
+    LogSaving           = '正在保存电源计划设置...'
+    SearchPlaceholder   = '搜索...'
+    TipSearch           = '搜索电源计划设置'
+    LblLog              = '日志：'
+    ColName             = '名称'
+    ColDescription      = '描述'
+    ColValueAC          = '交流值（接通电源）'
+    ColValueDC          = '直流值（使用电池）'
+    ColMin              = '最小值'
+    ColMax              = '最大值'
+    ColPowerPlan        = '电源计划'
+    NA                  = '不适用'
+  }
+} else {
+  $script:T = @{
+    SelectFolder        = 'Select Folder'
+    SelectFile          = 'Select File'
+    FilesFilter         = '{0} Files (*.{0}) | *.{0}|All files (*.*)|*.*'
+    AllFilesFilter      = 'All Files (*.*)|*.*'
+    ErrInvalidGuid      = 'Invalid GUID format.'
+    ErrGetPlanSettings  = 'Failed to retrieve power plan settings for GUID: {0}'
+    ErrWmi              = 'Failed to retrieve WMI power settings. Descriptions will be unavailable.'
+    AppTitle            = 'Power Plan Settings Editor'
+    ErrGetPlans         = 'Failed to retrieve power plans. Ensure the script is run as Administrator.'
+    ErrNoPlans          = 'No power plans found. Ensure the script is run as Administrator.'
+    TitleError          = 'Error'
+    TitleWarning        = 'Warning'
+    BtnRestoreAll       = ' Restore All'
+    TipRestoreAll       = 'Restores Installed Power Plans to Default'
+    LogRestoring        = 'Restoring Default Plans...'
+    BtnRefresh          = ' Refresh'
+    TipRefresh          = 'Refresh the Display to Update Any Changes'
+    BtnDeletePlan       = ' Delete Plan'
+    TipDeletePlan       = 'Delete Currently Selected Plan'
+    BtnImport           = ' Import'
+    TipImport           = 'Import Power Plan from POW File'
+    LogImporting        = 'Importing Plan...'
+    BtnExport           = ' Export'
+    TipExport           = 'Export Current Plan to POW File'
+    LogExporting        = 'Exporting Plan to {0}...'
+    GroupDetails        = 'Power Plan Details'
+    LblName             = 'Name'
+    LblDescription      = 'Description'
+    ChkActive           = 'Active'
+    LogSetOtherActive   = 'Setting Different Plan Active...'
+    LogSetCurrentActive = 'Setting Current Plan Active...'
+    BtnUpdate           = ' Update'
+    TipUpdate           = 'Save Changes to Power Plan Name and Description'
+    LogUpdatingDisplay  = 'Updating Display...'
+    ErrNoPlanSelected   = 'No power plan selected.'
+    ErrGetSettingsForGuid = 'Failed to retrieve settings for GUID: {0}. Ensure the script is run as Administrator.'
+    ErrNoSubgroups      = 'No subgroups found for the selected power plan.'
+    ErrNoSettingsFirst  = 'No settings found in the first subgroup: {0}.'
+    LogUpdatingPlan     = 'Updating Power Plan Name and Description...'
+    LogRemovingPlan     = 'Removing Current Plan...'
+    MenuEdit            = 'Edit'
+    MenuLookup          = 'Look Up'
+    TitleEditSetting    = 'Edit Setting'
+    LblMinMax           = 'Min: {0}  Max: {1}'
+    LblValueAC          = 'Value AC (Plugged In):'
+    LblValueDC          = 'Value DC (On Battery):'
+    LblOtherPlans       = 'Same setting values for other power plan/s on this computer'
+    BtnSave             = ' Save'
+    LogSaving           = 'Saving Plan Setting(s)...'
+    SearchPlaceholder   = 'Search...'
+    TipSearch           = 'Search for Power Plan Setting'
+    LblLog              = 'Log:'
+    ColName             = 'Name'
+    ColDescription      = 'Description'
+    ColValueAC          = 'Value AC (Plugged In)'
+    ColValueDC          = 'Value DC (On Battery)'
+    ColMin              = 'Min Value'
+    ColMax              = 'Max Value'
+    ColPowerPlan        = 'Power Plan'
+    NA                  = 'N/A'
+  }
+}
+
+function Test-PowerCfgLabel {
+  param(
+    [string]$Line,
+    [string[]]$Patterns
+  )
+  foreach ($pattern in $Patterns) {
+    if ($Line -like $pattern) { return $true }
+  }
+  return $false
+}
+
+$script:Patterns = @{
+  SchemeGUID   = @('*Power Scheme GUID*', '*电源方案 GUID*')
+  SubgroupGUID = @('*Subgroup GUID*', '*子组 GUID*')
+  SettingGUID  = @('*Power Setting GUID*', '*电源设置 GUID*')
+  Index        = @('*Possible Setting Index*', '*可能的设置索引*')
+  FriendlyName = @('*Possible Setting Friendly Name*', '*可能的设置友好名称*')
+  MinSetting   = @('*Minimum Possible Setting*', '*最小可能的设置*')
+  MaxSetting   = @('*Maximum Possible Setting*', '*最大可能的设置*')
+  Increment    = @('*Possible Settings increment*', '*可能的设置增量*')
+  Units        = @('*Possible Settings units*', '*可能的设置单位*')
+  CurrentAC    = @('*Current AC Power Setting Index*', '*当前交流电源设置索引*')
+  CurrentDC    = @('*Current DC Power Setting Index*', '*当前直流电源设置索引*')
+}
+
 function Show-ModernFilePicker {
   param(
     [ValidateSet('Folder', 'File')]
@@ -21,18 +187,18 @@ function Show-ModernFilePicker {
   )
 
   if ($Mode -eq 'Folder') {
-    $Title = 'Select Folder'
+    $Title = $script:T.SelectFolder
     $modeOption = $false
     $Filter = "Folders|`n"
   }
   else {
-    $Title = 'Select File'
+    $Title = $script:T.SelectFile
     $modeOption = $true
     if ($fileType) {
-      $Filter = "$fileType Files (*.$fileType) | *.$fileType|All files (*.*)|*.*"
+      $Filter = $script:T.FilesFilter -f $fileType
     }
     else {
-      $Filter = 'All Files (*.*)|*.*'
+      $Filter = $script:T.AllFilesFilter
     }
   }
   #modern file dialog
@@ -82,21 +248,21 @@ function Get-PowerPlanSettings {
   )
 
   if (-not ($Guid -match '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')) {
-    Update-Log -msg 'Invalid GUID format.' -type error
+    Update-Log -msg $script:T.ErrInvalidGuid -type error
     return
   }
 
   #get all power plan settings with undocumented /qh arg
   $result = powercfg.exe /qh $Guid
   if (-not $result) {
-    Update-Log -msg "Failed to retrieve power plan settings for GUID: $Guid" -type error
+    Update-Log -msg ($script:T.ErrGetPlanSettings -f $Guid) -type error
     return
   }
 
   #get setting description
   $wmiSettings = Get-WmiObject -Namespace root\cimv2\power -Class Win32_PowerSetting
   if (-not $wmiSettings) {
-    Update-Log -msg 'Failed to retrieve WMI power settings. Descriptions will be unavailable.' -type error
+    Update-Log -msg $script:T.ErrWmi -type error
   }
   #get power plan description
   $planDesc = (Get-WmiObject -Namespace root\cimv2\power -Class Win32_PowerPlan -Filter "InstanceID LIKE '%$Guid%'" -ErrorAction SilentlyContinue).Description
@@ -121,7 +287,7 @@ function Get-PowerPlanSettings {
     if ([string]::IsNullOrWhiteSpace($line)) { continue }
 
     #get power scheme name
-    if ($line -like '*Power Scheme GUID*') {
+    if (Test-PowerCfgLabel -Line $line -Patterns $script:Patterns.SchemeGUID) {
       $splitLine = $line -split ':'
       $name = ($splitLine[1].Trim() -replace '.*\((.*)\).*', '$1').Trim()
       $powerPlan.PowerSchemeName = $name
@@ -129,7 +295,7 @@ function Get-PowerPlanSettings {
     }
 
     #get subgroups
-    if ($line -like '*Subgroup GUID*') {
+    if (Test-PowerCfgLabel -Line $line -Patterns $script:Patterns.SubgroupGUID) {
       $splitLine = $line -split ':'
       $subGuid = ($splitLine[1].Trim() -split '\s+')[0]
       $subName = ($splitLine[1].Trim() -replace '.*\((.*)\).*', '$1').Trim()
@@ -145,7 +311,7 @@ function Get-PowerPlanSettings {
     }
 
     #get power setting info
-    if ($line -like '*Power Setting GUID*') {
+    if (Test-PowerCfgLabel -Line $line -Patterns $script:Patterns.SettingGUID) {
       $readSettings = $true
       $splitLine = $line -split ':'
       $settingGuid = ($splitLine[1].Trim() -split '\s+')[0]
@@ -174,14 +340,14 @@ function Get-PowerPlanSettings {
     }
 
     #for named settings
-    if ($readSettings -and $line -like '*Possible Setting Index*') {
+    if ($readSettings -and (Test-PowerCfgLabel -Line $line -Patterns $script:Patterns.Index)) {
       $splitLine = $line -split ':'
       $currentIndex = [Convert]::ToInt32($splitLine[1].Trim(), 16) 
       continue
     }
 
     #friendly Name for named settings
-    if ($readSettings -and $line -like '*Possible Setting Friendly Name*') {
+    if ($readSettings -and (Test-PowerCfgLabel -Line $line -Patterns $script:Patterns.FriendlyName)) {
       $splitLine = $line -split ':'
       $friendlyName = $splitLine[1].Trim()
       if ($null -ne $currentIndex) {
@@ -195,47 +361,47 @@ function Get-PowerPlanSettings {
     }
 
     #min setting for numerics
-    if ($readSettings -and $line -like '*Minimum Possible Setting*') {
+    if ($readSettings -and (Test-PowerCfgLabel -Line $line -Patterns $script:Patterns.MinSetting)) {
       $splitLine = $line -split ':'
-      $currentSetting.MinPossible = [Convert]::TouInt32($splitLine[1].Trim(), 16)
+      $currentSetting.MinPossible = [Convert]::ToUInt32($splitLine[1].Trim(), 16)
       $currentSetting.IsNumericRange = $true
       continue
     }
 
     #max setting for numerics
-    if ($readSettings -and $line -like '*Maximum Possible Setting*') {
+    if ($readSettings -and (Test-PowerCfgLabel -Line $line -Patterns $script:Patterns.MaxSetting)) {
       $splitLine = $line -split ':'
-      $currentSetting.MaxPossible = [Convert]::TouInt32($splitLine[1].Trim(), 16)
+      $currentSetting.MaxPossible = [Convert]::ToUInt32($splitLine[1].Trim(), 16)
       continue
     }
 
     #get numeric increment 
-    if ($readSettings -and $line -like '*Possible Settings increment*') {
+    if ($readSettings -and (Test-PowerCfgLabel -Line $line -Patterns $script:Patterns.Increment)) {
       $splitLine = $line -split ':'
-      $currentSetting.Increment = [Convert]::TouInt32($splitLine[1].Trim(), 16)
+      $currentSetting.Increment = [Convert]::ToUInt32($splitLine[1].Trim(), 16)
       continue
     }
 
     #get numeric unit
-    if ($readSettings -and $line -like '*Possible Settings units*') {
+    if ($readSettings -and (Test-PowerCfgLabel -Line $line -Patterns $script:Patterns.Units)) {
       $splitLine = $line -split ':'
       $currentSetting.Units = $splitLine[1].Trim()
       continue
     }
 
     #current ac setting value
-    if ($readSettings -and $line -like '*Current AC Power Setting Index*') {
+    if ($readSettings -and (Test-PowerCfgLabel -Line $line -Patterns $script:Patterns.CurrentAC)) {
       $splitLine = $line -split ':'
       $hexValue = $splitLine[1].Trim()
-      $currentSetting.CurrentACValue = [Convert]::TouInt32($hexValue, 16)
+      $currentSetting.CurrentACValue = [Convert]::ToUInt32($hexValue, 16)
       continue
     }
 
     #current dc setting value
-    if ($readSettings -and $line -like '*Current DC Power Setting Index*') {
+    if ($readSettings -and (Test-PowerCfgLabel -Line $line -Patterns $script:Patterns.CurrentDC)) {
       $splitLine = $line -split ':'
       $hexValue = $splitLine[1].Trim()
-      $currentSetting.CurrentDCValue = [Convert]::TouInt32($hexValue, 16)
+      $currentSetting.CurrentDCValue = [Convert]::ToUInt32($hexValue, 16)
       continue
     }
   }
@@ -247,9 +413,10 @@ Add-Type -AssemblyName System.Windows.Forms
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'Power Plan Settings Editor'
+$form.Text = $script:T.AppTitle
 $form.Size = New-Object System.Drawing.Size(1300, 690)
-$form.Font = New-Object System.Drawing.Font('segoe ui', 8)
+$uiFontName = if ($script:IsChinese) { 'Microsoft YaHei UI' } else { 'Segoe UI' }
+$form.Font = New-Object System.Drawing.Font($uiFontName, 9)
 $form.StartPosition = 'CenterScreen'
 $base64Icon = 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAAdgAAAHYBTnsmCAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAAG+SURBVDiNdZMxSBthGIaf778jVzyhFmLJILQ6FEooLsVNIbVCO7d0sEuLgji0BYmjdC4ougQdzODSxT0Fa0uFLp1axGQoCkELKhYsRAl3zeV3+M8kl0s+OHjvfd/v5fv/+05oK72TeAAyjWYc4a4hKSNsU9frkvH3Wv3SaCzg0Osso5kBVHtwWAGwRtKbkzR+I0AXcHCdT0AmYh/6AM6AwdV9KL+/Vr6S9J5KGt8GwHVWYs1uGgbeNd+Lz1rVR/x1lsB7I+GZf8XGvrcKqdcG//sGu0/ix7H0sAKZjjXbfdD/wmAdwMF8p/uwqMmUAh7HpNQrsFyDzzbB+wP2LRA76hMmRO84FaC3ySoYKcKNwaj5cg9+jkK92spWbEBHx78JR4sGJ1JwZwGCCyhNtjcDaAUcRajaORznzRNcGG7/LVR/d7qHQwV87qQAcHsSTjbg9GNnXdhS1PU6ZsOi1XMfrB44yHaLD0DnVbjbazG5/zmUXkJQ6RaQkzG/ZL5/0psDvjQ1BZUfcLnbbfRtXC9rYFi6SMKsJ7OIbaFrXcYmh+tl5SH/IwGNoO+JNDWZQpiA8HeGMsIW6LyM+aVW/xUNWYWRwFJ7iQAAAABJRU5ErkJggg=='
 $imageBytes = [Convert]::FromBase64String($base64Icon)
@@ -265,7 +432,7 @@ $treeView.BackColor = [System.Drawing.Color]::FromArgb(60, 80, 121) #rgb(60, 80,
 $treeView.ForeColor = 'White'
 $treeView.HideSelection = $false
 $treeView.Cursor = 'Hand'
-$treeView.Font = New-Object System.Drawing.Font('segoe ui', 9)
+$treeView.Font = New-Object System.Drawing.Font($uiFontName, 10)
 $treeView.ItemHeight = 20
 $treeView.LineColor = [System.Drawing.Color]::FromArgb(21, 24, 34) #rgb(21, 24, 34)
 $treeView.DrawMode = [System.Windows.Forms.TreeViewDrawMode]::OwnerDrawText
@@ -323,23 +490,29 @@ for ($count = 1; $count -lt 7; $count++) {
   $dataGridView.Columns.Add($textCol)
 }
 $dataGridView.Columns[1].Name = 'Name'
+$dataGridView.Columns[1].HeaderText = $script:T.ColName
 $dataGridView.Columns[1].DefaultCellStyle.BackColor = [System.Drawing.Color]::FromArgb(193, 233, 233) #rgb(193, 233, 233)
 $dataGridView.Columns[2].Name = 'Description'
+$dataGridView.Columns[2].HeaderText = $script:T.ColDescription
 $dataGridView.Columns[2].DefaultCellStyle.BackColor = [System.Drawing.Color]::FromArgb(205, 255, 200) #rgb(205, 255, 200)
-$dataGridView.Columns[3].Name = 'Value AC (Plugged In)'
-$dataGridView.Columns[4].Name = 'Value DC (On Battery)'
-$dataGridView.Columns[5].Name = 'Min Value'
-$dataGridView.Columns[6].Name = 'Max Value'
+$dataGridView.Columns[3].Name = 'AC'
+$dataGridView.Columns[3].HeaderText = $script:T.ColValueAC
+$dataGridView.Columns[4].Name = 'DC'
+$dataGridView.Columns[4].HeaderText = $script:T.ColValueDC
+$dataGridView.Columns[5].Name = 'Min'
+$dataGridView.Columns[5].HeaderText = $script:T.ColMin
+$dataGridView.Columns[6].Name = 'Max'
+$dataGridView.Columns[6].HeaderText = $script:T.ColMax
 
 $dataGridView.Columns[0].Width = 40
 $dataGridView.Columns[1].Width = 200    
-$dataGridView.Columns[2].Width = 400    
-$dataGridView.Columns[3].Width = 130    
-$dataGridView.Columns[4].Width = 130    
-$dataGridView.Columns[5].Width = 100    
-$dataGridView.Columns[6].Width = 100    
+$dataGridView.Columns[2].Width = 380    
+$dataGridView.Columns[3].Width = 150    
+$dataGridView.Columns[4].Width = 150    
+$dataGridView.Columns[5].Width = 95    
+$dataGridView.Columns[6].Width = 95    
 
-$dataGridView.ColumnHeadersDefaultCellStyle.Font = New-Object System.Drawing.Font('segoe ui', 8, [System.Drawing.FontStyle]::Bold)
+$dataGridView.ColumnHeadersDefaultCellStyle.Font = New-Object System.Drawing.Font($uiFontName, 9, [System.Drawing.FontStyle]::Bold)
 $dataGridView.AutoSizeColumnsMode = [System.Windows.Forms.DataGridViewAutoSizeColumnsMode]::None 
 $dataGridView.AllowUserToAddRows = $false
 $form.Controls.Add($dataGridView)
@@ -353,7 +526,7 @@ function Pop-ComboBox {
   $powerPlansRaw = powercfg /l
   $comboBox.Items.Clear()
   if (-not $powerPlansRaw) {
-    [System.Windows.Forms.MessageBox]::Show('Failed to retrieve power plans. Ensure the script is run as Administrator.', 'Error')
+    [System.Windows.Forms.MessageBox]::Show($script:T.ErrGetPlans, $script:T.TitleError)
     return
   }
 
@@ -364,7 +537,7 @@ function Pop-ComboBox {
   }
 
   if ($powerPlans.Count -eq 0) {
-    [System.Windows.Forms.MessageBox]::Show('No power plans found. Ensure the script is run as Administrator.', 'Error')
+    [System.Windows.Forms.MessageBox]::Show($script:T.ErrNoPlans, $script:T.TitleError)
     return
   }
 
@@ -391,15 +564,15 @@ $restoreButton.ImageAlign = [System.Drawing.ContentAlignment]::MiddleLeft
 $restoreButton.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
 $restoreButton.TextImageRelation = [System.Windows.Forms.TextImageRelation]::ImageBeforeText
 $restoreButton.Padding = New-Object System.Windows.Forms.Padding(5, 0, 0, 0)
-$restoreButton.Text = ' Restore All'
+$restoreButton.Text = $script:T.BtnRestoreAll
 $restoreButton.Cursor = 'Hand'
 $form.Controls.Add($restoreButton)
 
 $tooltip1 = New-Object System.Windows.Forms.ToolTip
-$tooltip1.SetToolTip($restoreButton, 'Restores Installed Power Plans to Default')
+$tooltip1.SetToolTip($restoreButton, $script:T.TipRestoreAll)
 
 $restoreButton.Add_Click({
-    Update-Log -msg 'Restoring Default Plans...' -type output
+    Update-Log -msg $script:T.LogRestoring -type output
     powercfg /restoredefaultschemes
     Pop-ComboBox
     Update-Display
@@ -417,12 +590,12 @@ $refreshButton.ImageAlign = [System.Drawing.ContentAlignment]::MiddleLeft
 $refreshButton.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
 $refreshButton.TextImageRelation = [System.Windows.Forms.TextImageRelation]::ImageBeforeText
 $refreshButton.Padding = New-Object System.Windows.Forms.Padding(5, 0, 0, 0)
-$refreshButton.Text = ' Refresh'
+$refreshButton.Text = $script:T.BtnRefresh
 $refreshButton.Cursor = 'Hand'
 $form.Controls.Add($refreshButton)
 
 $tooltip2 = New-Object System.Windows.Forms.ToolTip
-$tooltip2.SetToolTip($refreshButton, 'Refresh the Display to Update Any Chnages')
+$tooltip2.SetToolTip($refreshButton, $script:T.TipRefresh)
 
 $removePlanButton = New-Object System.Windows.Forms.Button
 $removePlanButton.Location = New-Object System.Drawing.Point(270, 520)
@@ -436,12 +609,12 @@ $removeplanbutton.ImageAlign = [System.Drawing.ContentAlignment]::MiddleLeft
 $removeplanbutton.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
 $removeplanbutton.TextImageRelation = [System.Windows.Forms.TextImageRelation]::ImageBeforeText
 $removeplanbutton.Padding = New-Object System.Windows.Forms.Padding(5, 0, 0, 0)
-$removePlanButton.Text = ' Delete Plan'
+$removePlanButton.Text = $script:T.BtnDeletePlan
 $removePlanButton.Cursor = 'Hand'
 $form.Controls.Add($removePlanButton)
 
 $tooltip3 = New-Object System.Windows.Forms.ToolTip
-$tooltip3.SetToolTip($removePlanButton, 'Delete Currently Selected Plan')
+$tooltip3.SetToolTip($removePlanButton, $script:T.TipDeletePlan)
 
 $importButton = New-Object System.Windows.Forms.Button
 $importButton.Location = New-Object System.Drawing.Point(380, 520)
@@ -455,17 +628,17 @@ $importButton.ImageAlign = [System.Drawing.ContentAlignment]::MiddleLeft
 $importButton.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
 $importButton.TextImageRelation = [System.Windows.Forms.TextImageRelation]::ImageBeforeText
 $importButton.Padding = New-Object System.Windows.Forms.Padding(5, 0, 0, 0)
-$importButton.Text = ' Import'
+$importButton.Text = $script:T.BtnImport
 $importButton.Cursor = 'Hand'
 $form.Controls.Add($importButton)
 
 $tooltip4 = New-Object System.Windows.Forms.ToolTip
-$tooltip4.SetToolTip($importButton, 'Import Power Plan from POW File')
+$tooltip4.SetToolTip($importButton, $script:T.TipImport)
 
 $importButton.Add_Click({
     $plan = Show-ModernFilePicker -Mode File -fileType 'pow'
     if ($plan) {
-      Update-Log -msg 'Importing Plan...' -type output
+      Update-Log -msg $script:T.LogImporting -type output
       $guid = New-Guid
       powercfg /import $plan $guid
       Pop-ComboBox
@@ -486,18 +659,18 @@ $exportButton.ImageAlign = [System.Drawing.ContentAlignment]::MiddleLeft
 $exportButton.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
 $exportButton.TextImageRelation = [System.Windows.Forms.TextImageRelation]::ImageBeforeText
 $exportButton.Padding = New-Object System.Windows.Forms.Padding(5, 0, 0, 0)
-$exportButton.Text = ' Export'
+$exportButton.Text = $script:T.BtnExport
 $exportButton.Cursor = 'Hand'
 $form.Controls.Add($exportButton)
 
 $tooltip5 = New-Object System.Windows.Forms.ToolTip
-$tooltip5.SetToolTip($exportButton, 'Export Current Plan to POW File')
+$tooltip5.SetToolTip($exportButton, $script:T.TipExport)
 
 $exportButton.Add_Click({
     $dest = Show-ModernFilePicker -Mode Folder
     if ($dest) {
       $randomNum = Get-Random -Minimum 100 -Maximum 1000
-      Update-Log -msg "Exporting Plan to $dest\$($comboBox.SelectedItem.Name)-BACKUP$randomNum.pow..." -type output
+      Update-Log -msg ($script:T.LogExporting -f "$dest\$($comboBox.SelectedItem.Name)-BACKUP$randomNum.pow") -type output
       powercfg /export "$dest\$($comboBox.SelectedItem.Name)-BACKUP$randomNum.pow" $comboBox.SelectedItem.GUID
     }
 
@@ -506,17 +679,17 @@ $exportButton.Add_Click({
 $groupBox = New-Object System.Windows.Forms.GroupBox
 $groupBox.Location = New-Object System.Drawing.Point(10, 550)
 $groupBox.Size = New-Object System.Drawing.Size(630, 120) 
-$groupBox.Text = 'Power Plan Details'
+$groupBox.Text = $script:T.GroupDetails
 $form.Controls.Add($groupBox)
 
 $labelName = New-Object System.Windows.Forms.Label
-$labelName.Text = 'Name'
+$labelName.Text = $script:T.LblName
 $labelName.Location = New-Object System.Drawing.Point(10, 20)
 $labelName.Size = New-Object System.Drawing.Size(100, 20)
 $groupBox.Controls.Add($labelName)
 
 $labelDesc = New-Object System.Windows.Forms.Label
-$labelDesc.Text = 'Description'
+$labelDesc.Text = $script:T.LblDescription
 $labelDesc.Location = New-Object System.Drawing.Point(240, 20)
 $labelDesc.Size = New-Object System.Drawing.Size(100, 20)
 $groupBox.Controls.Add($labelDesc)
@@ -536,18 +709,18 @@ $textBoxDescription.BorderStyle = [system.windows.forms.BorderStyle]::Fixed3D
 $groupBox.Controls.Add($textBoxDescription)
 
 $checkBoxActive = New-Object System.Windows.Forms.CheckBox
-$checkBoxActive.Location = New-Object System.Drawing.Point(560, 40)
-$checkBoxActive.Size = New-Object System.Drawing.Size(60, 20)
-$checkBoxActive.Text = 'Active'
+$checkBoxActive.Location = New-Object System.Drawing.Point(555, 40)
+$checkBoxActive.Size = New-Object System.Drawing.Size(80, 22)
+$checkBoxActive.Text = $script:T.ChkActive
 $groupBox.Controls.Add($checkBoxActive)
 $checkBoxActive.Add_Click({
     if (!($checkBoxActive.Checked)) {
-      Update-Log -msg 'Setting Different Plan Active...' -type output
+      Update-Log -msg $script:T.LogSetOtherActive -type output
       $nextGUID = ($comboBox.Items | Where-Object { $_.GUID -ne $comboBox.SelectedItem.GUID } | Select-Object -First 1).GUID
       powercfg /setactive $nextGUID
     }
     else {
-      Update-Log -msg 'Setting Current Plan Active...' -type output
+      Update-Log -msg $script:T.LogSetCurrentActive -type output
       powercfg /setactive $comboBox.SelectedItem.GUID
     }
   })
@@ -564,33 +737,33 @@ $buttonUpdate.ImageAlign = [System.Drawing.ContentAlignment]::MiddleLeft
 $buttonUpdate.TextAlign = [System.Drawing.ContentAlignment]::MiddleCenter
 $buttonUpdate.TextImageRelation = [System.Windows.Forms.TextImageRelation]::ImageBeforeText
 $buttonUpdate.Padding = New-Object System.Windows.Forms.Padding(5, 0, 0, 0)
-$buttonUpdate.Text = ' Update'
+$buttonUpdate.Text = $script:T.BtnUpdate
 $buttonUpdate.Cursor = 'Hand'
 $groupBox.Controls.Add($buttonUpdate)
 
 $tooltip6 = New-Object System.Windows.Forms.ToolTip
-$tooltip6.SetToolTip($buttonUpdate, 'Save Changes to Power Plan Name and Description')
+$tooltip6.SetToolTip($buttonUpdate, $script:T.TipUpdate)
 
 #populate tree and data grid
 function Update-Display {
-  Update-Log -msg 'Updating Display...' -type output
+  Update-Log -msg $script:T.LogUpdatingDisplay -type output
   $selectedNode = $treeView.SelectedNode.Tag
   $treeView.Nodes.Clear()
   $dataGridView.Rows.Clear()
   $selectedPlan = $comboBox.SelectedItem
   if (-not $selectedPlan) {
-    [System.Windows.Forms.MessageBox]::Show('No power plan selected.', 'Error')
+    [System.Windows.Forms.MessageBox]::Show($script:T.ErrNoPlanSelected, $script:T.TitleError)
     return
   }
 
   $Global:settings = Get-PowerPlanSettings -Guid $selectedPlan.GUID
   if (-not $Global:settings) {
-    [System.Windows.Forms.MessageBox]::Show("Failed to retrieve settings for GUID: $($selectedPlan.GUID). Ensure the script is run as Administrator.", 'Error')
+    [System.Windows.Forms.MessageBox]::Show(($script:T.ErrGetSettingsForGuid -f $selectedPlan.GUID), $script:T.TitleError)
     return
   }
 
   if (-not $Global:settings.Subgroups) {
-    [System.Windows.Forms.MessageBox]::Show('No subgroups found for the selected power plan.', 'Warning')
+    [System.Windows.Forms.MessageBox]::Show($script:T.ErrNoSubgroups, $script:T.TitleWarning)
     return
   }
 
@@ -613,13 +786,13 @@ function Update-Display {
     if ($Global:settings.Subgroups.Count -gt 0) {
       $firstSubgroup = $Global:settings.Subgroups[0]
       if (-not $firstSubgroup.Settings) {
-        [System.Windows.Forms.MessageBox]::Show("No settings found in the first subgroup: $($firstSubgroup.SubgroupName).", 'Warning')
+        [System.Windows.Forms.MessageBox]::Show(($script:T.ErrNoSettingsFirst -f $firstSubgroup.SubgroupName), $script:T.TitleWarning)
         return
       }
 
       foreach ($setting in $firstSubgroup.Settings) {
-        $minValue = 'N/A'
-        $maxValue = 'N/A'
+        $minValue = $script:T.NA
+        $maxValue = $script:T.NA
         $acValue = $setting.CurrentACValue
         $dcValue = $setting.CurrentDCValue
 
@@ -668,7 +841,7 @@ function Update-Display {
 
 
 $buttonUpdate.Add_Click({
-    Update-Log -msg 'Updating Power Plan Name and Description...' -type output
+    Update-Log -msg $script:T.LogUpdatingPlan -type output
     $newName = $textBoxPlanName.Text
     $newDescription = $textBoxDescription.Text
     $selectedGuid = $comboBox.SelectedItem.GUID
@@ -678,7 +851,7 @@ $buttonUpdate.Add_Click({
   })
 
 $removePlanButton.Add_Click({
-    Update-Log -msg 'Removing Current Plan...' -type output
+    Update-Log -msg $script:T.LogRemovingPlan -type output
     powercfg /delete $comboBox.SelectedItem.GUID
     Pop-ComboBox
     Update-Display
@@ -686,7 +859,7 @@ $removePlanButton.Add_Click({
 
 $contextMenu = New-Object System.Windows.Forms.ContextMenuStrip
 $editSetting = New-Object System.Windows.Forms.ToolStripMenuItem
-$editSetting.text = 'Edit'
+$editSetting.text = $script:T.MenuEdit
 $base64Icon = 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAB2AAAAdgFOeyYIAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAAAERJREFUOI1jYBjsIAOKyQbHoRgnYKLE9MFhACMSO4OBgSEFTV4DSt9AE5/DwMAwA90F/0mwmGi1IyEWWAjIL6TUAtoDAPw4CZ9G70B7AAAAAElFTkSuQmCC'
 $imageBytes = [Convert]::FromBase64String($base64Icon)
 $memoryStream = New-Object System.IO.MemoryStream($imageBytes, 0, $imageBytes.Length)
@@ -694,7 +867,7 @@ $editSetting.Image = [System.Drawing.Image]::FromStream($memoryStream)
 $memoryStream.Dispose()
 $contextMenu.Items.Add($editSetting)
 $lookupSetting = New-Object System.Windows.Forms.ToolStripMenuItem
-$lookupSetting.text = 'Look Up'
+$lookupSetting.text = $script:T.MenuLookup
 $base64Icon = 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAQlAAAEJQGmsd4JAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAAARZJREFUOI2d078rhXEUx/GXmxTDNVyKUpKU/0MyWRXFILHKYmK2mEwGGY0mg8nCoBgMBiQGv7pXMRrkGr7Hryf3eeTU06lzvp/39/z4Pvy0PqzhAi+oYRfjKCmw6RDVcYkd7H+L7aHSSDyGN1xjKJOrYD0gB2jJistR6gN6cipcDch8NjETibkcMbTiHufZxGYAOgoAsBFnuz4CJanHVzz+AXAX/vOyEqpoRvcfAL3hq9+Dk1HWQoG4HFWeZhNtuMETBhuIm3zNava3AyPSHGqYkFr6sH5sh/hKzoscjSrqeMaxtLJ6fNXwK40ApI0sSS/uFmfYwrA0g8OALOdB8qwdRwFZ/C+kU9rEG6YKf9FfrCa1dIKBd5MKRCD5YQKsAAAAAElFTkSuQmCC'
 $imageBytes = [Convert]::FromBase64String($base64Icon)
 $memoryStream = New-Object System.IO.MemoryStream($imageBytes, 0, $imageBytes.Length)
@@ -712,11 +885,11 @@ function Edit-Setting {
   $setting = $row
 
   $editForm = New-Object System.Windows.Forms.Form
-  $editForm.Text = 'Edit Setting'
-  $editForm.Size = New-Object System.Drawing.Size(440, 430)  
+  $editForm.Text = $script:T.TitleEditSetting
+  $editForm.Size = New-Object System.Drawing.Size(440, 450)  
   $editForm.StartPosition = 'CenterParent'
   $editForm.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::FixedDialog
-  $editForm.Font = New-Object System.Drawing.Font('segoe ui', 8)
+  $editForm.Font = New-Object System.Drawing.Font($uiFontName, 9)
   $editForm.MaximizeBox = $false
   $editForm.MinimizeBox = $false
 
@@ -724,7 +897,7 @@ function Edit-Setting {
   $labelName.Text = $setting.PowerSettingName
   $labelName.Location = New-Object System.Drawing.Point(10, 10)
   $labelName.Size = New-Object System.Drawing.Size(425, 40)
-  $labelName.Font = New-Object System.Drawing.Font('segoe ui', 10, [System.Drawing.FontStyle]::Bold)
+  $labelName.Font = New-Object System.Drawing.Font($uiFontName, 10, [System.Drawing.FontStyle]::Bold)
   $editForm.Controls.Add($labelName)
 
   $textDesc = New-Object System.Windows.Forms.TextBox
@@ -739,8 +912,8 @@ function Edit-Setting {
   $textDesc.WordWrap = $true
   $editForm.Controls.Add($textDesc)
 
-  $minValue = 'N/A'
-  $maxValue = 'N/A'
+  $minValue = $script:T.NA
+  $maxValue = $script:T.NA
   #fix a few settings that are numeric values but arent reported as such in powercfg
   if (!($setting.PossibleValues) -and $setting.IsNumericRange -eq $false) {
     $setting.IsNumericRange = $true
@@ -760,27 +933,27 @@ function Edit-Setting {
   }
 
   $labelMinMax = New-Object System.Windows.Forms.Label
-  $labelMinMax.Text = "Min: $minValue  Max: $maxValue"
+  $labelMinMax.Text = $script:T.LblMinMax -f $minValue, $maxValue
   $labelMinMax.Location = New-Object System.Drawing.Point(10, 130)
-  $labelMinMax.Size = New-Object System.Drawing.Size(420, 20)
-  $labelMinMax.Font = New-Object System.Drawing.Font('segoe ui', 8, [System.Drawing.FontStyle]::Bold)
+  $labelMinMax.Size = New-Object System.Drawing.Size(420, 22)
+  $labelMinMax.Font = New-Object System.Drawing.Font($uiFontName, 9, [System.Drawing.FontStyle]::Bold)
   $editForm.Controls.Add($labelMinMax)
 
   $labelAC = New-Object System.Windows.Forms.Label
-  $labelAC.Text = 'Value AC (Plugged In):'
+  $labelAC.Text = $script:T.LblValueAC
   $labelAC.Location = New-Object System.Drawing.Point(10, 160)
-  $labelAC.Size = New-Object System.Drawing.Size(150, 20)
+  $labelAC.Size = New-Object System.Drawing.Size(170, 22)
   $editForm.Controls.Add($labelAC)
 
   $labelDC = New-Object System.Windows.Forms.Label
-  $labelDC.Text = 'Value DC (On Battery):'
+  $labelDC.Text = $script:T.LblValueDC
   $labelDC.Location = New-Object System.Drawing.Point(10, 200)
-  $labelDC.Size = New-Object System.Drawing.Size(150, 20)
+  $labelDC.Size = New-Object System.Drawing.Size(170, 22)
   $editForm.Controls.Add($labelDC)
 
   if ($setting.IsNumericRange) {
     $numericAC = New-Object System.Windows.Forms.NumericUpDown
-    $numericAC.Location = New-Object System.Drawing.Point(160, 160)
+    $numericAC.Location = New-Object System.Drawing.Point(185, 160)
     $numericAC.Size = New-Object System.Drawing.Size(150, 20)
     $numericAC.Minimum = $setting.MinPossible
     $numericAC.Maximum = $setting.MaxPossible
@@ -789,7 +962,7 @@ function Edit-Setting {
     $editForm.Controls.Add($numericAC)
 
     $numericDC = New-Object System.Windows.Forms.NumericUpDown
-    $numericDC.Location = New-Object System.Drawing.Point(160, 200)
+    $numericDC.Location = New-Object System.Drawing.Point(185, 200)
     $numericDC.Size = New-Object System.Drawing.Size(150, 20)
     $numericDC.Minimum = $setting.MinPossible
     $numericDC.Maximum = $setting.MaxPossible
@@ -799,7 +972,7 @@ function Edit-Setting {
   }
   else {
     $comboAC = New-Object System.Windows.Forms.ComboBox
-    $comboAC.Location = New-Object System.Drawing.Point(160, 160)
+    $comboAC.Location = New-Object System.Drawing.Point(185, 160)
     $comboAC.Size = New-Object System.Drawing.Size(160, 20)
     $comboAC.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDownList
     foreach ($option in $setting.PossibleValues) {
@@ -811,7 +984,7 @@ function Edit-Setting {
     $editForm.Controls.Add($comboAC)
 
     $comboDC = New-Object System.Windows.Forms.ComboBox
-    $comboDC.Location = New-Object System.Drawing.Point(160, 200)
+    $comboDC.Location = New-Object System.Drawing.Point(185, 200)
     $comboDC.Size = New-Object System.Drawing.Size(160, 20)
     $comboDC.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDownList
     foreach ($option in $setting.PossibleValues) {
@@ -824,7 +997,7 @@ function Edit-Setting {
   }
 
   $labelOtherPlans = New-Object System.Windows.Forms.Label
-  $labelOtherPlans.Text = 'Same setting values for other power plan/s on this computer'
+  $labelOtherPlans.Text = $script:T.LblOtherPlans
   $labelOtherPlans.Location = New-Object System.Drawing.Point(10, 240)
   $labelOtherPlans.Size = New-Object System.Drawing.Size(400, 20)
   $labelOtherPlans.Font = New-Object System.Drawing.Font('segoe ui', 8, [System.Drawing.FontStyle]::Bold)
@@ -848,7 +1021,7 @@ function Edit-Setting {
 
  
 
-  $otherPlansGrid.ColumnHeadersDefaultCellStyle.Font = New-Object System.Drawing.Font('segoe ui', 8, [System.Drawing.FontStyle]::Bold)
+  $otherPlansGrid.ColumnHeadersDefaultCellStyle.Font = New-Object System.Drawing.Font($uiFontName, 9, [System.Drawing.FontStyle]::Bold)
 
   $dataList = New-Object System.Collections.ArrayList
 
@@ -867,12 +1040,12 @@ function Edit-Setting {
     $dcValue = $null
 
     foreach ($line in $result) {
-      if ($line -like '*Current AC Power Setting Index*') {
+      if (Test-PowerCfgLabel -Line $line -Patterns $script:Patterns.CurrentAC) {
         $splitLine = $line -split ':'
         $hexValue = $splitLine[1].Trim()
         $acValue = [Convert]::ToUInt32($hexValue, 16)
       }
-      elseif ($line -like '*Current DC Power Setting Index*') {
+      elseif (Test-PowerCfgLabel -Line $line -Patterns $script:Patterns.CurrentDC) {
         $splitLine = $line -split ':'
         $hexValue = $splitLine[1].Trim()
         $dcValue = [Convert]::ToUInt32($hexValue, 16)
@@ -893,9 +1066,9 @@ function Edit-Setting {
     }
 
     $dataList.Add([PSCustomObject]@{
-        'Power Plan'            = $plan.Name
-        'Value AC (Plugged In)' = $acDisplay
-        'Value DC (On Battery)' = $dcDisplay
+        'PowerPlan' = $plan.Name
+        'ACValue'   = $acDisplay
+        'DCValue'   = $dcDisplay
       }) | Out-Null
   }
 
@@ -904,14 +1077,18 @@ function Edit-Setting {
   #unselect first row and set column back colors
   $otherPlansGrid.Add_DataBindingComplete({
       param($sender, $e)
-      if ($sender.Columns['Value AC (Plugged In)'] -and $sender.Columns['Value DC (On Battery)']) {
+      if ($sender.Columns['PowerPlan']) { $sender.Columns['PowerPlan'].HeaderText = $script:T.ColPowerPlan }
+      if ($sender.Columns['ACValue']) {
+        $sender.Columns['ACValue'].HeaderText = $script:T.ColValueAC
         $acStyle = New-Object System.Windows.Forms.DataGridViewCellStyle
         $acStyle.BackColor = [System.Drawing.Color]::FromArgb(193, 233, 233) 
-        $sender.Columns['Value AC (Plugged In)'].DefaultCellStyle = $acStyle
-
+        $sender.Columns['ACValue'].DefaultCellStyle = $acStyle
+      }
+      if ($sender.Columns['DCValue']) {
+        $sender.Columns['DCValue'].HeaderText = $script:T.ColValueDC
         $dcStyle = New-Object System.Windows.Forms.DataGridViewCellStyle
         $dcStyle.BackColor = [System.Drawing.Color]::FromArgb(205, 255, 200) 
-        $sender.Columns['Value DC (On Battery)'].DefaultCellStyle = $dcStyle
+        $sender.Columns['DCValue'].DefaultCellStyle = $dcStyle
       }
       #clear default selection
       $sender.ClearSelection()
@@ -921,7 +1098,7 @@ function Edit-Setting {
   $editForm.Controls.Add($otherPlansGrid)
 
   $saveButton = New-Object System.Windows.Forms.Button
-  $saveButton.Text = ' Save'
+  $saveButton.Text = $script:T.BtnSave
   $saveButton.Location = New-Object System.Drawing.Point(320, 350)
   $saveButton.Size = New-Object System.Drawing.Size(75, 30)
   $base64Icon = 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAs/AAALPwFJxTL7AAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAAARxJREFUOI2l078uhEEUBfDffLZkOx6AjUrhCTSyJBsKCQolEQ2JN1HoFDqNf42QrEqvVmCjUy3NZgvFJp/CLMN+uyRON2fuuefMzB3+idDDXBlVsoMFQSWyj3KXOvbVNPs3qFuWOZQb6WPYEqyrOuttULcsOC5M9R25YKXbJETxmExjgHNvko6KmmYWc2z/Iu4IDvAa1+V4T7JILA4Us6ZqC3cJv5g2GE82GtjEy6d4zom6PcwkdRUoFTi+GXak5daQCVXn6vYEu0XxugmeEm5K24Wyh1/EjTTBBaaTzVltN649Y6nIOWriM35MXwPlPsU/8eMZa5pyG8j/IM4F692Rzj7peadyq2gNdE6m8OsIKdLPxGSsuu/3mf6NdwQ5Tr+kaxstAAAAAElFTkSuQmCC'
@@ -936,7 +1113,7 @@ function Edit-Setting {
   $saveButton.Cursor = 'Hand'
   
   $saveButton.Add_Click({
-      Update-Log -msg 'Saving Plan Setting(s)...' -type output
+      Update-Log -msg $script:T.LogSaving -type output
 
       if ($setting.IsNumericRange) {
         $setting.CurrentACValue = [int]($numericAC.Value)
@@ -975,24 +1152,24 @@ $searchBox = New-Object System.Windows.Forms.TextBox
 $searchBox.Location = New-Object System.Drawing.Point(1100, 520)
 $searchBox.Size = New-Object System.Drawing.Size(160, 20)
 $searchBox.BorderStyle = [System.Windows.Forms.BorderStyle]::Fixed3D
-$searchBox.Text = 'Search...'
+$searchBox.Text = $script:T.SearchPlaceholder
 $searchBox.ForeColor = 'Gray'
 $searchBox.add_Enter({
-    if ($searchBox.Text -eq 'Search...') {
+    if ($searchBox.Text -eq $script:T.SearchPlaceholder) {
       $searchBox.Text = ''
       $searchBox.ForeColor = 'Black'
     }
   })
 $searchBox.add_Leave({
     if ([string]::IsNullOrWhiteSpace($searchBox.Text)) {
-      $searchBox.Text = 'Search...'
+      $searchBox.Text = $script:T.SearchPlaceholder
       $searchBox.ForeColor = 'Gray'
     }
   })
 
 $searchBox.add_TextChanged({
     $searchText = $searchBox.Text.Trim().ToLower()
-    if ($searchText -ne 'search...') {
+    if ($searchText -ne $script:T.SearchPlaceholder.ToLower()) {
 
       $dataGridView.Rows.Clear()
 
@@ -1023,8 +1200,8 @@ $searchBox.add_TextChanged({
       }
 
       foreach ($setting in $subgroupSettings) {
-        $minValue = 'N/A'
-        $maxValue = 'N/A'
+        $minValue = $script:T.NA
+        $maxValue = $script:T.NA
         $acValue = $setting.CurrentACValue
         $dcValue = $setting.CurrentDCValue
 
@@ -1074,7 +1251,7 @@ $searchBox.add_TextChanged({
 $form.Controls.Add($searchBox)
 
 $tooltip7 = New-Object System.Windows.Forms.ToolTip
-$tooltip7.SetToolTip($searchBox, 'Search for Power Plan Setting')
+$tooltip7.SetToolTip($searchBox, $script:T.TipSearch)
 
 $editSetting.Add_Click({
     $row = $dataGridView.SelectedRows[0]
@@ -1121,8 +1298,8 @@ $treeView.Add_AfterSelect({
     $selectedNode = $treeView.SelectedNode
     if ($selectedNode -and $selectedNode.Tag) {
       foreach ($setting in $selectedNode.Tag.Settings) {
-        $minValue = 'N/A'
-        $maxValue = 'N/A'
+        $minValue = $script:T.NA
+        $maxValue = $script:T.NA
         $acValue = $setting.CurrentACValue
         $dcValue = $setting.CurrentDCValue
 
@@ -1180,9 +1357,9 @@ $logbox.Multiline = $true
 $form.Controls.Add($logbox)
 
 $logLabel = New-Object System.Windows.Forms.Label
-$logLabel.Text = 'Log:'
-$logLabel.Location = New-Object System.Drawing.Point(1005, 608)
-$logLabel.Size = New-Object System.Drawing.Size(40, 20)
+$logLabel.Text = $script:T.LblLog
+$logLabel.Location = New-Object System.Drawing.Point(985, 608)
+$logLabel.Size = New-Object System.Drawing.Size(58, 22)
 $form.Controls.Add($logLabel)
 
 $pictureBox = New-Object System.Windows.Forms.PictureBox
