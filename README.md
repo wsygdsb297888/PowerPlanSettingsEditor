@@ -1,6 +1,10 @@
 # Power Plan Settings Editor（简体中文版）
 
-基于 [zoicware/PowerPlanSettingsEditor](https://github.com/zoicware/PowerPlanSettingsEditor) 的本地化分支，保留原始 MIT 许可证与版权声明。
+> **非官方简体中文版声明**
+>
+> 本仓库是基于 [zoicware/PowerPlanSettingsEditor](https://github.com/zoicware/PowerPlanSettingsEditor) 的第三方简体中文汉化分支，**与原作者无关**，也不代表原作者立场。
+> 原项目版权归原作者所有，本分支沿用原始 **MIT** 许可证并保留版权声明（见 [LICENSE](LICENSE)）。
+> 本分支仅做界面与提示的简体中文化，并修复中文 Windows 下的 `powercfg` 解析问题；原版功能问题请前往原项目仓库反馈。
 
 This PowerShell app takes lots of inspiration from Quick CPU's power settings editor section.
 
